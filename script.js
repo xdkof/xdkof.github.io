@@ -65,19 +65,12 @@
     navList.classList.add('has-active');
   };
 
-  let navigating = false;
+  let navigatingTo = null;
   let navTimer;
 
   const finishNavigation = () => {
-    navigating = false;
+    navigatingTo = null;
   };
-
-  if ('onscrollend' in window) {
-    window.addEventListener('scrollend', () => {
-      window.clearTimeout(navTimer);
-      finishNavigation();
-    });
-  }
 
   const syncUrl = (id, mode = 'replace') => {
     const path = routes[id] || '/';
@@ -88,12 +81,12 @@
   const navigateTo = (id, mode = 'push') => {
     const section = document.getElementById(id);
     if (!section) return;
-    navigating = true;
+    navigatingTo = id;
     setActive(id);
     syncUrl(id, mode);
     section.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
     window.clearTimeout(navTimer);
-    navTimer = window.setTimeout(finishNavigation, reduceMotion ? 0 : 1800);
+    navTimer = window.setTimeout(finishNavigation, reduceMotion ? 0 : 3000);
   };
 
   document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
@@ -129,7 +122,11 @@
         const visible = entries
           .filter((entry) => entry.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0] && !navigating) setActive(visible[0].target.id);
+        if (visible[0]) {
+          const id = visible[0].target.id;
+          if (navigatingTo === id) navigatingTo = null;
+          if (!navigatingTo) setActive(id);
+        }
       },
       { rootMargin: '-45% 0px -50% 0px', threshold: [0, 0.01, 0.25, 0.5] }
     );
