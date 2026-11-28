@@ -1,7 +1,6 @@
 (() => {
   const root = document.documentElement;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
 
   const scrollToSection = (section, animated) => {
     if (!section) return;
@@ -99,9 +98,9 @@
     navigatingTo = id;
     setActive(id);
     syncUrl(id, mode);
-    scrollToSection(section, !reduceMotion && !coarsePointer);
+    scrollToSection(section, !reduceMotion);
     window.clearTimeout(navTimer);
-    navTimer = window.setTimeout(finishNavigation, reduceMotion || coarsePointer ? 0 : 3000);
+    navTimer = window.setTimeout(finishNavigation, reduceMotion ? 0 : 3000);
   };
 
   document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
@@ -157,7 +156,7 @@
           if (!navigatingTo) setActive(id);
         }
       },
-      { rootMargin: '-45% 0px -50% 0px', threshold: [0, 0.01, 0.25, 0.5] }
+      { rootMargin: '-20% 0px -70% 0px', threshold: [0, 0.01, 0.25, 0.5] }
     );
     navLinks.forEach((link) => {
       const section = document.getElementById(link.dataset.nav);
