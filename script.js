@@ -172,6 +172,4 @@
       flashCopied(copied ? 'Copied' : 'Select the email');
     }
   });
-
-  document.getElementById('year').textContent = String(new Date().getFullYear());
 })();
