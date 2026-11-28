@@ -620,7 +620,7 @@ main {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   gap: 10px 20px;
   margin-top: 24px;
   padding: 24px 20px 32px;
@@ -633,6 +633,12 @@ main {
   .site-footer {
     padding-inline: 32px;
   }
+}
+
+.footer-mark {
+  color: var(--faint);
+  font-size: 12.5px;
+  letter-spacing: 0.01em;
 }
 
 .site-footer nav {
