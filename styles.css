@@ -529,7 +529,15 @@ main {
   text-decoration-color: var(--fg);
 }
 
-.copy-button {
+.email-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.copy-button,
+.mailto-button {
   padding: 4px 9px;
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -537,11 +545,13 @@ main {
   color: var(--muted);
   font-size: 12px;
   line-height: 1.5;
+  text-decoration: none;
   cursor: pointer;
   transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
 }
 
-.copy-button:hover {
+.copy-button:hover,
+.mailto-button:hover {
   border-color: var(--grid);
   background: var(--subtle);
   color: var(--fg);
