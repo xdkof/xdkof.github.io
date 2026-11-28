@@ -1,6 +1,21 @@
 (() => {
   const root = document.documentElement;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
+
+  const scrollToSection = (section, animated) => {
+    if (!section) return;
+    if (!animated) {
+      const previousBehavior = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto';
+      section.scrollIntoView({ block: 'start' });
+      requestAnimationFrame(() => {
+        root.style.scrollBehavior = previousBehavior;
+      });
+      return;
+    }
+    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   const revealTargets = document.querySelectorAll('.reveal, .rule');
   if (reduceMotion || !('IntersectionObserver' in window)) {
@@ -84,9 +99,9 @@
     navigatingTo = id;
     setActive(id);
     syncUrl(id, mode);
-    section.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    scrollToSection(section, !reduceMotion && !coarsePointer);
     window.clearTimeout(navTimer);
-    navTimer = window.setTimeout(finishNavigation, reduceMotion ? 0 : 3000);
+    navTimer = window.setTimeout(finishNavigation, reduceMotion || coarsePointer ? 0 : 3000);
   };
 
   document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
@@ -109,11 +124,25 @@
     routeToId[initialPath] ||
     'top';
   setActive(initialId);
-  if (initialId !== 'top') {
-    syncUrl(initialId, 'replace');
-    requestAnimationFrame(() => {
-      document.getElementById(initialId)?.scrollIntoView({ behavior: 'auto', block: 'start' });
-    });
+  if (initialId !== 'top') syncUrl(initialId, 'replace');
+
+  const settleInitialRoute = () => {
+    const current = navLinks.find((link) => link.getAttribute('aria-current') === 'page');
+    if (current) {
+      const indicator = navList.querySelector('.nav-indicator');
+      indicator.style.transition = 'none';
+      setActive(current.dataset.nav);
+      requestAnimationFrame(() => {
+        indicator.style.transition = '';
+      });
+    }
+    if (initialId !== 'top') scrollToSection(document.getElementById(initialId), false);
+  };
+
+  if (document.fonts?.ready) {
+    document.fonts.ready.then(settleInitialRoute);
+  } else {
+    requestAnimationFrame(settleInitialRoute);
   }
 
   if ('IntersectionObserver' in window) {

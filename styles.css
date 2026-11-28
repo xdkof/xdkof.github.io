@@ -251,6 +251,23 @@ button {
   color: var(--fg);
 }
 
+@media (max-width: 360px) {
+  .nav {
+    gap: 6px;
+    padding-inline: 12px;
+  }
+
+  .nav-right {
+    gap: 0;
+  }
+
+  .nav-links a {
+    padding-inline: 6px;
+    font-size: 12.5px;
+    letter-spacing: 0;
+  }
+}
+
 .theme-toggle {
   display: grid;
   flex: none;
