@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>xdkof</title>
+    <meta
+      name="description"
+      content="Soumil is a 20-year-old CS junior with a deep interest in computers, music, programming, math, people, and things. A personal logbook."
+    />
+    <meta name="author" content="Soumil Garg" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>
+      (() => {
+        const root = document.documentElement;
+        root.classList.add('js');
+        let theme = 'system';
+        try {
+          theme = localStorage.getItem('theme') || 'system';
+        } catch (_) {}
+        const dark =
+          theme === 'dark' ||
+          (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        root.classList.toggle('dark', dark);
+        root.style.colorScheme = dark ? 'dark' : 'light';
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="shell" id="top">
+      <span class="rail rail--left" aria-hidden="true"></span>
+      <span class="rail rail--right" aria-hidden="true"></span>
+
+      <header class="site-header">
+        <nav class="nav" aria-label="Main">
+          <a class="mark" href="#top" aria-label="Home">
+            <svg viewBox="0 0 100 100" width="30" height="30" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="mark-gradient" gradientUnits="userSpaceOnUse" x1="34" y1="80" x2="66" y2="20">
+                  <stop offset="0" stop-color="var(--muted)" />
+                  <stop offset="1" stop-color="var(--fg)" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M20 30 44 62M44 30 20 62"
+                stroke="url(#mark-gradient)"
+                stroke-width="9"
+                stroke-linecap="round"
+              />
+              <path
+                d="M62 26H70C82 26 88 34 88 46C88 58 82 66 70 66H62V26"
+                stroke="url(#mark-gradient)"
+                stroke-width="9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </a>
+
+          <div class="nav-right">
+            <ul class="nav-links">
+              <li class="nav-indicator" aria-hidden="true"></li>
+              <li><a href="#top" data-nav="top" aria-current="page">Home</a></li>
+              <li><a href="#projects" data-nav="projects">Projects</a></li>
+              <li><a href="#writing" data-nav="writing">Writing</a></li>
+              <li><a href="#connect" data-nav="connect">Links</a></li>
+            </ul>
+
+            <button class="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+              <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.7" />
+                <path
+                  d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.35 5.35l1.55 1.55M17.1 17.1l1.55 1.55M18.65 5.35 17.1 6.9M6.9 17.1l-1.55 1.55"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M20 14.2A8.4 8.4 0 0 1 9.8 4 8.5 8.5 0 1 0 20 14.2Z"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+          </div>
+        </nav>
+      </header>
+
+      <main id="main">
+        <section class="hero" aria-labelledby="hero-title">
+          <h1 class="hero-title reveal" id="hero-title" style="--i: 0">xdkof</h1>
+          <p class="hero-role reveal" style="--i: 1">Curating</p>
+          <div class="hero-copy">
+            <p class="reveal" style="--i: 2">
+              Hi, I'm Soumil, a 20-year-old CS junior with a deep interest in computers. The internet
+              has practically raised me, as I have spent most of my teenage years here.
+            </p>
+            <p class="reveal" style="--i: 3">
+              I love music, programming, math, people, and things. This Website is a caricature of me
+              as a person, sort of a personal logbook.
+            </p>
+          </div>
+        </section>
+
+        <div class="rule" aria-hidden="true"></div>
+
+        <section class="content-section" id="projects" aria-labelledby="projects-title">
+          <div class="section-heading reveal">
+            <h2 id="projects-title">Projects</h2>
+            <a class="section-action" href="https://github.com/xdkof/" target="_blank" rel="noopener noreferrer">
+              GitHub <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+          <p class="section-note reveal">Real projects are on the way. These rows are placeholders.</p>
+          <ol class="entry-list">
+            <li class="entry reveal">
+              <div class="entry-top">
+                <span class="entry-title">Project name</span>
+                <span class="tag">placeholder</span>
+              </div>
+              <p class="entry-description">One line on what it does and why it exists.</p>
+            </li>
+            <li class="entry reveal">
+              <div class="entry-top">
+                <span class="entry-title">Project name</span>
+                <span class="tag">placeholder</span>
+              </div>
+              <p class="entry-description">One line on what it does and why it exists.</p>
+            </li>
+            <li class="entry reveal">
+              <div class="entry-top">
+                <span class="entry-title">Project name</span>
+                <span class="tag">placeholder</span>
+              </div>
+              <p class="entry-description">One line on what it does and why it exists.</p>
+            </li>
+          </ol>
+        </section>
+
+        <div class="rule" aria-hidden="true"></div>
+
+        <section class="content-section" id="writing" aria-labelledby="writing-title">
+          <div class="section-heading reveal">
+            <h2 id="writing-title">Writing</h2>
+            <span class="section-action section-action--static">In progress</span>
+          </div>
+          <p class="section-note reveal">Post titles are placeholders until there's something worth publishing.</p>
+          <ol class="entry-list">
+            <li class="entry reveal">
+              <div class="entry-top">
+                <span class="entry-date">To be written</span>
+                <span class="tag">placeholder</span>
+              </div>
+              <p class="entry-title">Post title</p>
+              <p class="entry-description">A sentence about what you'd learn from reading it.</p>
+            </li>
+            <li class="entry reveal">
+              <div class="entry-top">
+                <span class="entry-date">To be written</span>
+                <span class="tag">placeholder</span>
+              </div>
+              <p class="entry-title">Post title</p>
+              <p class="entry-description">A sentence about what you'd learn from reading it.</p>
+            </li>
+            <li class="entry reveal">
+              <div class="entry-top">
+                <span class="entry-date">To be written</span>
+                <span class="tag">placeholder</span>
+              </div>
+              <p class="entry-title">Post title</p>
+              <p class="entry-description">A sentence about what you'd learn from reading it.</p>
+            </li>
+          </ol>
+        </section>
+
+        <div class="rule" aria-hidden="true"></div>
+
+        <section class="content-section connect" id="connect" aria-labelledby="connect-title">
+          <div class="section-heading reveal">
+            <h2 id="connect-title">Links</h2>
+          </div>
+          <div class="email-row reveal">
+            <a class="email-link" href="mailto:soumil06garg@gmail.com">soumil06garg@gmail.com</a>
+            <button class="copy-button" type="button" data-copy="soumil06garg@gmail.com">Copy email</button>
+          </div>
+
+          <ul class="social-list">
+            <li class="reveal">
+              <a
+                class="social-link"
+                href="https://github.com/xdkof/"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-preview="github.com/xdkof"
+              >
+                <span class="social-name">GitHub</span>
+                <span class="social-handle">xdkof</span>
+                <svg class="arrow" width="11" height="11" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M7 17 17 7M8 7h9v9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+            </li>
+            <li class="reveal">
+              <a
+                class="social-link"
+                href="https://x.com/xdkof_"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-preview="x.com/xdkof_"
+              >
+                <span class="social-name">X</span>
+                <span class="social-handle">xdkof_</span>
+                <svg class="arrow" width="11" height="11" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M7 17 17 7M8 7h9v9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+            </li>
+            <li class="reveal">
+              <a
+                class="social-link"
+                href="https://www.linkedin.com/in/xdkof/"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-preview="linkedin.com/in/xdkof"
+              >
+                <span class="social-name">LinkedIn</span>
+                <span class="social-handle">xdkof</span>
+                <svg class="arrow" width="11" height="11" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M7 17 17 7M8 7h9v9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+            </li>
+            <li class="reveal">
+              <a
+                class="social-link"
+                href="https://codeforces.com/profile/xdkof"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-preview="codeforces.com/profile/xdkof"
+              >
+                <span class="social-name">Codeforces</span>
+                <span class="social-handle">xdkof</span>
+                <svg class="arrow" width="11" height="11" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M7 17 17 7M8 7h9v9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+            </li>
+            <li class="reveal">
+              <a
+                class="social-link"
+                href="https://www.last.fm/user/belowavgcynciar"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-preview="last.fm/user/belowavgcynciar"
+              >
+                <span class="social-name">Last.fm</span>
+                <span class="social-handle">belowavgcynciar</span>
+                <svg class="arrow" width="11" height="11" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M7 17 17 7M8 7h9v9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+            </li>
+          </ul>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <span>© <span id="year">2026</span> Soumil Garg</span>
+        <nav aria-label="Footer">
+          <a href="#top">Back to top</a>
+          <a href="mailto:soumil06garg@gmail.com">Email</a>
+          <a href="https://github.com/xdkof/" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://codeforces.com/profile/xdkof" target="_blank" rel="noopener noreferrer">Codeforces</a>
+        </nav>
+      </footer>
+    </div>
+
+    <script src="script.js" defer></script>
+  </body>
+</html>
