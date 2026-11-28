@@ -215,8 +215,8 @@ button {
 
 .nav-indicator {
   position: absolute;
-  top: 8px;
-  bottom: 8px;
+  top: -3px;
+  bottom: 1px;
   left: 0;
   width: var(--nav-width, 0px);
   border-radius: 6px;
