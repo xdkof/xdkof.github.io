@@ -41,6 +41,13 @@
 
   const navList = document.querySelector('.nav-links');
   const navLinks = [...navList.querySelectorAll('a[data-nav]')];
+  const routes = {
+    top: '/',
+    projects: '/projects',
+    writing: '/writings',
+    connect: '/links',
+  };
+  const routeToId = Object.fromEntries(Object.entries(routes).map(([id, path]) => [path, id]));
 
   const setActive = (id) => {
     const active = navLinks.find((link) => link.dataset.nav === id);
@@ -58,8 +65,63 @@
     navList.classList.add('has-active');
   };
 
-  setActive('top');
-  navLinks.forEach((link) => link.addEventListener('click', () => setActive(link.dataset.nav)));
+  let navigating = false;
+  let navTimer;
+
+  const finishNavigation = () => {
+    navigating = false;
+  };
+
+  if ('onscrollend' in window) {
+    window.addEventListener('scrollend', () => {
+      window.clearTimeout(navTimer);
+      finishNavigation();
+    });
+  }
+
+  const syncUrl = (id, mode = 'replace') => {
+    const path = routes[id] || '/';
+    if (location.pathname === path) return;
+    history[mode === 'push' ? 'pushState' : 'replaceState']({ section: id }, '', path);
+  };
+
+  const navigateTo = (id, mode = 'push') => {
+    const section = document.getElementById(id);
+    if (!section) return;
+    navigating = true;
+    setActive(id);
+    syncUrl(id, mode);
+    section.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    window.clearTimeout(navTimer);
+    navTimer = window.setTimeout(finishNavigation, reduceMotion ? 0 : 1800);
+  };
+
+  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+    const id = anchor.getAttribute('href').slice(1);
+    if (!Object.prototype.hasOwnProperty.call(routes, id)) return;
+    anchor.addEventListener('click', (event) => {
+      event.preventDefault();
+      navigateTo(id);
+    });
+  });
+
+  window.addEventListener('popstate', () => {
+    navigateTo(routeToId[location.pathname] || 'top', 'replace');
+  });
+
+  const initialPath = location.pathname.replace(/\/$/, '') || '/';
+  const hashId = location.hash.slice(1);
+  const initialId =
+    (Object.prototype.hasOwnProperty.call(routes, hashId) ? hashId : null) ||
+    routeToId[initialPath] ||
+    'top';
+  setActive(initialId);
+  if (initialId !== 'top') {
+    syncUrl(initialId, 'replace');
+    requestAnimationFrame(() => {
+      document.getElementById(initialId)?.scrollIntoView({ behavior: 'auto', block: 'start' });
+    });
+  }
 
   if ('IntersectionObserver' in window) {
     const sectionObserver = new IntersectionObserver(
@@ -67,7 +129,7 @@
         const visible = entries
           .filter((entry) => entry.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]) setActive(visible[0].target.id);
+        if (visible[0] && !navigating) setActive(visible[0].target.id);
       },
       { rootMargin: '-45% 0px -50% 0px', threshold: [0, 0.01, 0.25, 0.5] }
     );
