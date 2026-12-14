@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Writing — xdkof</title>
+    <meta name="description" content="notes and deep dives on the systems stuff i build." />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <link rel="canonical" href="https://xdkof.github.io/writing/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://xdkof.github.io/writing/" />
+    <meta property="og:site_name" content="xdkof" />
+    <meta property="og:title" content="Writing — xdkof" />
+    <meta property="og:description" content="notes and deep dives on the systems stuff i build." />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Writing — xdkof" />
+    <meta name="twitter:description" content="notes and deep dives on the systems stuff i build." />
+
+    <link rel="icon" href="/assets/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css?v=ea9b7f59" />
+    <script>
+      (() => {
+        const root = document.documentElement;
+        root.classList.add('js');
+        let theme = 'system';
+        try {
+          theme = localStorage.getItem('theme') || 'system';
+        } catch (_) {}
+        const dark =
+          theme === 'dark' ||
+          (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        root.classList.toggle('dark', dark);
+        root.style.colorScheme = dark ? 'dark' : 'light';
+      })();
+    </script>
+  </head>
+  <body data-page="writing">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="shell" id="top">
+      <span class="rail rail--left" aria-hidden="true"></span>
+      <span class="rail rail--right" aria-hidden="true"></span>
+
+      <header class="site-header">
+        <nav class="nav" aria-label="Main">
+          <a class="mark" href="/" aria-label="Home">
+            <svg viewBox="0 0 100 100" width="30" height="30" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="mark-gradient" gradientUnits="userSpaceOnUse" x1="34" y1="80" x2="66" y2="20">
+                  <stop offset="0" stop-color="var(--muted)" />
+                  <stop offset="1" stop-color="var(--fg)" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M20 30 44 62M44 30 20 62"
+                stroke="url(#mark-gradient)"
+                stroke-width="9"
+                stroke-linecap="round"
+              />
+              <path
+                d="M62 26H70C82 26 88 34 88 46C88 58 82 66 70 66H62V26"
+                stroke="url(#mark-gradient)"
+                stroke-width="9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </a>
+
+          <div class="nav-right">
+            <ul class="nav-links">
+              <li class="nav-indicator" aria-hidden="true"></li>
+              <li><a href="/" data-nav="top">Home</a></li>
+              <li><a href="/#projects" data-nav="projects">Projects</a></li>
+              <li><a href="/#writing" data-nav="writing" aria-current="page">Writing</a></li>
+              <li><a href="/#connect" data-nav="connect">Links</a></li>
+            </ul>
+
+            <button class="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
+              <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.7" />
+                <path
+                  d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.35 5.35l1.55 1.55M17.1 17.1l1.55 1.55M18.65 5.35 17.1 6.9M6.9 17.1l-1.55 1.55"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M20 14.2A8.4 8.4 0 0 1 9.8 4 8.5 8.5 0 1 0 20 14.2Z"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </button>
+          </div>
+        </nav>
+      </header>
+
+      <main id="main" class="writing-page">
+        <div class="writing-inner">
+          <header class="writing-header">
+            <h1 class="writing-title">writing</h1>
+            <p class="writing-intro">notes and deep dives on the systems stuff i build.</p>
+          </header>
+          <p class="writing-empty">Nothing published yet. Add the <code>publish</code> tag to a Simplenote note.</p>
+        </div>
+      </main>
+
+      <footer class="site-footer">
+        <span class="footer-mark">xdkof</span>
+        <nav aria-label="Footer">
+          <a href="https://codeforces.com/profile/xdkof" target="_blank" rel="noopener noreferrer">Codeforces</a>
+          <a href="https://github.com/xdkof/" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://www.linkedin.com/in/xdkof/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a href="https://x.com/xdkof_" target="_blank" rel="noopener noreferrer">X</a>
+          <a href="https://www.last.fm/user/belowavgcynciar" target="_blank" rel="noopener noreferrer">Last.fm</a>
+        </nav>
+      </footer>
+    </div>
+
+    <script src="/script.js?v=d2bd3a04" defer></script>
+  </body>
+</html>

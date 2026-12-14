@@ -1,6 +1,7 @@
 (() => {
   const root = document.documentElement;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const standalonePage = Boolean(document.body.dataset.page);
 
   const scrollToSection = (section, animated) => {
     if (!section) return;
@@ -36,6 +37,7 @@
 
   const themeButton = document.querySelector('.theme-toggle');
   const syncThemeButton = () => {
+    if (!themeButton) return;
     const isDark = root.classList.contains('dark');
     const label = isDark ? 'Switch to light theme' : 'Switch to dark theme';
     themeButton.setAttribute('aria-label', label);
@@ -43,15 +45,17 @@
   };
   syncThemeButton();
 
-  themeButton.addEventListener('click', () => {
-    const isDark = !root.classList.contains('dark');
-    root.classList.toggle('dark', isDark);
-    root.style.colorScheme = isDark ? 'dark' : 'light';
-    try {
-      localStorage.setItem('theme', isDark ? 'dark' : 'light');
-    } catch (_) {}
-    syncThemeButton();
-  });
+  if (themeButton) {
+    themeButton.addEventListener('click', () => {
+      const isDark = !root.classList.contains('dark');
+      root.classList.toggle('dark', isDark);
+      root.style.colorScheme = isDark ? 'dark' : 'light';
+      try {
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+      } catch (_) {}
+      syncThemeButton();
+    });
+  }
 
   const navList = document.querySelector('.nav-links');
   const navLinks = [...navList.querySelectorAll('a[data-nav]')];
@@ -124,7 +128,8 @@
     routeToId[initialPath] ||
     'top';
   setActive(initialId);
-  if (initialId !== 'top') syncUrl(initialId, 'replace');
+  if (standalonePage) setActive('writing');
+  if (initialId !== 'top' && !standalonePage) syncUrl(initialId, 'replace');
 
   const settleInitialRoute = () => {
     const current = navLinks.find((link) => link.getAttribute('aria-current') === 'page');
@@ -145,7 +150,7 @@
     requestAnimationFrame(settleInitialRoute);
   }
 
-  {
+  if (!standalonePage) {
     // Highlight the last section whose top has passed 30% of the screen; above them all is Home.
     const spy = () => {
       let current = 'top';
@@ -181,37 +186,76 @@
     if (current) setActive(current.dataset.nav);
   });
 
-  const copyButton = document.querySelector('.copy-button');
-  let copyTimer;
+  const filterBar = document.querySelector('.tag-filters');
+  if (filterBar) {
+    const chips = [...filterBar.querySelectorAll('[data-filter]')];
+    const rows = [...document.querySelectorAll('.post-row[data-tags]')];
+    const sections = [...document.querySelectorAll('.writing-section')];
 
-  const flashCopied = (message) => {
-    copyButton.textContent = message;
-    copyButton.classList.add('is-copied');
-    clearTimeout(copyTimer);
-    copyTimer = setTimeout(() => {
-      copyButton.textContent = 'Copy email';
-      copyButton.classList.remove('is-copied');
-    }, 1600);
-  };
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const selected = chip.dataset.filter;
+        chips.forEach((other) => {
+          const active = other === chip;
+          other.classList.toggle('is-active', active);
+          other.setAttribute('aria-pressed', String(active));
+        });
+        rows.forEach((row) => {
+          const tags = row.dataset.tags.split(' ').filter(Boolean);
+          row.hidden = selected !== 'all' && !tags.includes(selected);
+        });
+        sections.forEach((section) => {
+          section.hidden = ![...section.querySelectorAll('.post-row')].some((row) => !row.hidden);
+        });
+      });
+    });
 
-  copyButton.addEventListener('click', async () => {
-    const text = copyButton.dataset.copy;
-    try {
-      await navigator.clipboard.writeText(text);
-      flashCopied('Copied');
-    } catch (_) {
-      const input = document.createElement('textarea');
-      input.value = text;
-      input.setAttribute('readonly', '');
-      input.style.position = 'fixed';
-      input.style.opacity = '0';
-      document.body.appendChild(input);
-      input.select();
-      const copied = document.execCommand('copy');
-      input.remove();
-      flashCopied(copied ? 'Copied' : 'Select the email');
+    const showMore = filterBar.querySelector('.tag-show-more');
+    if (showMore) {
+      showMore.addEventListener('click', () => {
+        const expanded = showMore.getAttribute('aria-expanded') === 'true';
+        filterBar.querySelectorAll('.tag-chip--extra').forEach((chip) => {
+          chip.hidden = expanded;
+        });
+        showMore.setAttribute('aria-expanded', String(!expanded));
+        showMore.textContent = expanded ? 'show more' : 'show less';
+      });
     }
-  });
+  }
+
+  const copyButton = document.querySelector('.copy-button');
+  if (copyButton) {
+    let copyTimer;
+
+    const flashCopied = (message) => {
+      copyButton.textContent = message;
+      copyButton.classList.add('is-copied');
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => {
+        copyButton.textContent = 'Copy email';
+        copyButton.classList.remove('is-copied');
+      }, 1600);
+    };
+
+    copyButton.addEventListener('click', async () => {
+      const text = copyButton.dataset.copy;
+      try {
+        await navigator.clipboard.writeText(text);
+        flashCopied('Copied');
+      } catch (_) {
+        const input = document.createElement('textarea');
+        input.value = text;
+        input.setAttribute('readonly', '');
+        input.style.position = 'fixed';
+        input.style.opacity = '0';
+        document.body.appendChild(input);
+        input.select();
+        const copied = document.execCommand('copy');
+        input.remove();
+        flashCopied(copied ? 'Copied' : 'Select the email');
+      }
+    });
+  }
 
   const nowPlaying = document.querySelector('.hero-now');
   const listener = nowPlaying?.dataset.listenbrainzUser;
