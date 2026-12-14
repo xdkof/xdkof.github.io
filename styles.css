@@ -220,7 +220,6 @@ button {
   left: 0;
   width: var(--nav-width, 0px);
   border-radius: 6px;
-  background: var(--subtle);
   opacity: 0;
   transform: translateX(var(--nav-x, 0px));
   transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1), width 320ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease;
