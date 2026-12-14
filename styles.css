@@ -409,7 +409,12 @@ main {
 }
 
 .hero-penguin {
-  display: none;
+  display: block;
+  width: 100%;
+  height: 200px;
+  margin-top: 20px;
+  object-fit: cover;
+  object-position: 10% 50%;
   border-radius: 8px;
 }
 
@@ -431,7 +436,6 @@ main {
   .hero-copy p:last-child { grid-area: 4 / 1 / auto / -1; }
 
   .hero-penguin {
-    display: block;
     grid-area: 1 / 2 / 4 / 3;
     align-self: stretch;
     width: 100%;
