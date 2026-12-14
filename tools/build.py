@@ -533,6 +533,8 @@ def rewrite_shell(
 
     page = page.replace("<body>", f'<body data-page="{body_attr}">', 1)
     page = page.replace('href="#top"', 'href="/"')
+    # The footer link scrolls this page, so it must not go home like the logo does.
+    page = page.replace('<a href="/">back to top', '<a href="#top">back to top')
     for section in ("projects", "writing", "connect"):
         page = page.replace(f'href="#{section}"', f'href="/#{section}"')
     page = page.replace(

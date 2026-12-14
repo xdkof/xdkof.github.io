@@ -114,7 +114,8 @@
 
   document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
     const id = anchor.getAttribute('href').slice(1);
-    if (!Object.prototype.hasOwnProperty.call(routes, id)) return;
+    // A standalone page keeps its own address, so its anchors are left to the browser.
+    if (standalonePage || !Object.prototype.hasOwnProperty.call(routes, id)) return;
     anchor.addEventListener('click', (event) => {
       event.preventDefault();
       navigateTo(id);
@@ -122,7 +123,8 @@
   });
 
   window.addEventListener('popstate', () => {
-    navigateTo(routeToId[location.pathname] || 'top', 'replace');
+    // Hash links fire popstate too.
+    if (!standalonePage) navigateTo(routeToId[location.pathname] || 'top', 'replace');
   });
 
   const initialPath = location.pathname.replace(/\/$/, '') || '/';
