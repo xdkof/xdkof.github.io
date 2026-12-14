@@ -259,27 +259,37 @@
 
   const nowPlaying = document.querySelector('.hero-now');
   const listener = nowPlaying?.dataset.listenbrainzUser;
-  if (listener) {
-    const user = encodeURIComponent(listener);
-    const api = `https://api.listenbrainz.org/1/user/${user}`;
+  const workerUrl = nowPlaying?.dataset.nowPlayingUrl;
+  if (listener || workerUrl) {
+    const api = `https://api.listenbrainz.org/1/user/${encodeURIComponent(listener)}`;
     const getListen = async (path) =>
       (await (await fetch(`${api}/${path}`)).json()).payload?.listens?.[0];
 
+    // The Spotify Worker is used once its address is set; ListenBrainz until then.
+    const getTrack = async () => {
+      if (workerUrl) return (await fetch(workerUrl)).json();
+      const current = await getListen('playing-now');
+      const listen = current || (await getListen('listens?count=1'));
+      return {
+        playing: Boolean(current),
+        track: listen?.track_metadata.track_name,
+        artist: listen?.track_metadata.artist_name,
+      };
+    };
+
     const updateNowPlaying = async () => {
       try {
-        const current = await getListen('playing-now');
-        const listen = current || (await getListen('listens?count=1'));
-        if (!listen) return;
-        const track = listen.track_metadata;
+        const { playing, track, artist } = await getTrack();
+        if (!track) return;
         const link = document.createElement('a');
         link.href = 'https://open.spotify.com/user/vav5ul416dmjkkcx3m2kbmchm';
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
-        link.textContent = `${track.track_name} · ${track.artist_name}`;
+        link.textContent = `${track} · ${artist}`;
         const bars = document.createElement('span');
-        bars.className = current ? 'eq' : 'eq eq--paused';
+        bars.className = playing ? 'eq' : 'eq eq--paused';
         bars.setAttribute('role', 'img');
-        bars.setAttribute('aria-label', current ? 'Now playing' : 'Last played');
+        bars.setAttribute('aria-label', playing ? 'Now playing' : 'Last played');
         bars.append(...[0, 1, 2].map(() => document.createElement('i')));
         nowPlaying.replaceChildren(bars, link);
         nowPlaying.hidden = false;

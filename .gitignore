@@ -4,3 +4,6 @@
 # Working notes, not site content
 PRODUCT.md
 DESIGN.md
+
+# Cloudflare tooling cache
+.wrangler/
