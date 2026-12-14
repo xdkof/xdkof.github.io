@@ -415,7 +415,7 @@ main {
   margin-top: 20px;
   object-fit: cover;
   object-position: 10% 50%;
-  border-radius: 8px;
+  border-radius: 4px;
 }
 
 /* The panel spans from the name to the end of the first paragraph. */
