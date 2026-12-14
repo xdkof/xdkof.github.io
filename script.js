@@ -251,7 +251,7 @@
 
     // The Spotify Worker is used once its address is set; ListenBrainz until then.
     const getTrack = async () => {
-      if (workerUrl) return (await fetch(workerUrl)).json();
+      if (workerUrl) return (await fetch(workerUrl, { cache: 'no-store' })).json();
       const current = await getListen('playing-now');
       const listen = current || (await getListen('listens?count=1'));
       return {
@@ -280,9 +280,16 @@
       } catch (_) {}
     };
 
-    updateNowPlaying();
-    setInterval(() => {
+    const refreshNowPlaying = () => {
       if (!document.hidden) updateNowPlaying();
-    }, 30000);
+    };
+
+    updateNowPlaying();
+    setInterval(refreshNowPlaying, 15000);
+    // Phones pause timers in the background, so check again as soon as the page is back.
+    document.addEventListener('visibilitychange', refreshNowPlaying);
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) refreshNowPlaying();
+    });
   }
 })();
