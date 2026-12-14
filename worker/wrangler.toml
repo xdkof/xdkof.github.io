@@ -1,3 +1,7 @@
 name = "xdkof-now-playing"
 main = "worker.js"
 compatibility_date = "2026-12-01"
+
+[[kv_namespaces]]
+binding = "KV"
+id = "67aec90d4a244a82b54e4be4d9239746"
