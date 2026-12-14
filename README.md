@@ -91,4 +91,4 @@ Put images in `assets/` and reference them from the site root, for example `![al
 - `<!-- WRITING:NOTE:START -->` … `<!-- WRITING:NOTE:END -->`
 - `<!-- WRITING:LIST:START -->` … `<!-- WRITING:LIST:END -->`
 
-When there are no published posts, the original placeholder markup is restored. Article pages and `/writing/index.html` reuse the homepage shell, so header, theme toggle, nav, and footer stay in sync. `/writings/` redirects to `/writing/`. A `.github/workflows/check.yml` runs `make check` on pushes and pull requests to catch broken posts early.
+When there are no published posts, the original placeholder markup is restored. Article pages and `/writing/index.html` reuse the homepage shell, so header, nav, and footer stay in sync. `/writings/` redirects to `/writing/`. A `.github/workflows/check.yml` runs `make check` on pushes and pull requests to catch broken posts early.

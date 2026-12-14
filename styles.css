@@ -15,20 +15,6 @@
 }
 
 :root {
-  --bg: #fff;
-  --surface: #fafafa;
-  --subtle: #f4f4f5;
-  --border: #e6e6e6;
-  --grid: #d4d4d8;
-  --fg: #171717;
-  --muted: #666;
-  --faint: #767676;
-  --accent: #0072f5;
-  --highlight: rgb(255 255 255 / 60%);
-  color-scheme: light;
-}
-
-.dark {
   --bg: #0b0b0c;
   --surface: #111113;
   --subtle: #141414;
@@ -265,51 +251,6 @@ button {
     font-size: 12.5px;
     letter-spacing: 0;
   }
-}
-
-.theme-toggle {
-  display: grid;
-  flex: none;
-  width: 32px;
-  height: 32px;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--muted);
-  cursor: pointer;
-  transition: background 160ms ease, color 160ms ease;
-}
-
-.theme-toggle:hover {
-  background: var(--subtle);
-  color: var(--fg);
-}
-
-.theme-toggle svg {
-  grid-area: 1 / 1;
-  transition: opacity 200ms ease, transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.icon-sun {
-  opacity: 0;
-  transform: rotate(-35deg) scale(0.65);
-}
-
-.icon-moon {
-  opacity: 1;
-  transform: none;
-}
-
-.dark .icon-sun {
-  opacity: 1;
-  transform: none;
-}
-
-.dark .icon-moon {
-  opacity: 0;
-  transform: rotate(35deg) scale(0.65);
 }
 
 main {
@@ -1171,7 +1112,7 @@ a.entry-title span {
 }
 
 /* Quieter dark mode, mono nav, less space under the hero. */
-.dark .hero-penguin {
+.hero-penguin {
   filter: brightness(0.75);
 }
 

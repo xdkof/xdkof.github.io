@@ -39,28 +39,6 @@
     revealTargets.forEach((el) => revealObserver.observe(el));
   }
 
-  const themeButton = document.querySelector('.theme-toggle');
-  const syncThemeButton = () => {
-    if (!themeButton) return;
-    const isDark = root.classList.contains('dark');
-    const label = isDark ? 'Switch to light theme' : 'Switch to dark theme';
-    themeButton.setAttribute('aria-label', label);
-    themeButton.title = label;
-  };
-  syncThemeButton();
-
-  if (themeButton) {
-    themeButton.addEventListener('click', () => {
-      const isDark = !root.classList.contains('dark');
-      root.classList.toggle('dark', isDark);
-      root.style.colorScheme = isDark ? 'dark' : 'light';
-      try {
-        localStorage.setItem('theme', isDark ? 'dark' : 'light');
-      } catch (_) {}
-      syncThemeButton();
-    });
-  }
-
   const navList = document.querySelector('.nav-links');
   const navLinks = [...navList.querySelectorAll('a[data-nav]')];
   const routes = {

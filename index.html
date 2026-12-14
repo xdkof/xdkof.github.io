@@ -1,12 +1,11 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>xdkof</title>
     <meta name="description" content="xdkof's adventures" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#0b0b0c" />
     <link rel="canonical" href="https://xdkof.github.io/" />
 
     <meta property="og:type" content="website" />
@@ -19,21 +18,9 @@
     <meta name="twitter:description" content="xdkof's adventures" />
 
     <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=4962f9fe" />
+    <link rel="stylesheet" href="styles.css?v=a13e122f" />
     <script>
-      (() => {
-        const root = document.documentElement;
-        root.classList.add('js');
-        let theme = 'system';
-        try {
-          theme = localStorage.getItem('theme') || 'system';
-        } catch (_) {}
-        const dark =
-          theme === 'dark' ||
-          (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        root.classList.toggle('dark', dark);
-        root.style.colorScheme = dark ? 'dark' : 'light';
-      })();
+      document.documentElement.classList.add('js');
     </script>
   </head>
   <body>
@@ -77,26 +64,6 @@
               <li><a href="#writing" data-nav="writing">Writing</a></li>
               <li><a href="#connect" data-nav="connect">Links</a></li>
             </ul>
-
-            <button class="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch to light theme">
-              <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.7" />
-                <path
-                  d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.35 5.35l1.55 1.55M17.1 17.1l1.55 1.55M18.65 5.35 17.1 6.9M6.9 17.1l-1.55 1.55"
-                  stroke="currentColor"
-                  stroke-width="1.7"
-                  stroke-linecap="round"
-                />
-              </svg>
-              <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d="M20 14.2A8.4 8.4 0 0 1 9.8 4 8.5 8.5 0 1 0 20 14.2Z"
-                  stroke="currentColor"
-                  stroke-width="1.7"
-                  stroke-linejoin="round"
-                />
-              </svg>
-            </button>
           </div>
         </nav>
       </header>
@@ -302,6 +269,6 @@
     </div>
 
     <script src="assets/lenis/lenis.min.js" defer></script>
-    <script src="script.js?v=16f09d3b" defer></script>
+    <script src="script.js?v=a4c49edc" defer></script>
   </body>
 </html>
