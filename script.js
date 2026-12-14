@@ -88,7 +88,8 @@
 
   const syncUrl = (id, mode = 'replace') => {
     const path = routes[id] || '/';
-    if (location.pathname === path) return;
+    // file:// pages cannot change their path; history would throw and block the scroll.
+    if (location.protocol === 'file:' || location.pathname === path) return;
     history[mode === 'push' ? 'pushState' : 'replaceState']({ section: id }, '', path);
   };
 
@@ -144,24 +145,35 @@
     requestAnimationFrame(settleInitialRoute);
   }
 
-  if ('IntersectionObserver' in window) {
-    const sectionObserver = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]) {
-          const id = visible[0].target.id;
-          if (navigatingTo === id) navigatingTo = null;
-          if (!navigatingTo) setActive(id);
+  {
+    // Highlight the last section whose top has passed 30% of the screen; above them all is Home.
+    const spy = () => {
+      let current = 'top';
+      navLinks.forEach((link) => {
+        const section = link.dataset.nav !== 'top' && document.getElementById(link.dataset.nav);
+        if (section && section.getBoundingClientRect().top <= window.innerHeight * 0.3) {
+          current = link.dataset.nav;
         }
+      });
+      if (window.scrollY > 0 && window.innerHeight + window.scrollY >= root.scrollHeight - 2) {
+        current = navLinks[navLinks.length - 1].dataset.nav;
+      }
+      setActive(current);
+    };
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!navigatingTo) {
+          spy();
+          return;
+        }
+        // Keep the clicked item highlighted until its scroll settles.
+        window.clearTimeout(navTimer);
+        navTimer = window.setTimeout(finishNavigation, 150);
       },
-      { rootMargin: '-20% 0px -70% 0px', threshold: [0, 0.01, 0.25, 0.5] }
+      { passive: true }
     );
-    navLinks.forEach((link) => {
-      const section = document.getElementById(link.dataset.nav);
-      if (section) sectionObserver.observe(section);
-    });
   }
 
   window.addEventListener('resize', () => {
@@ -200,4 +212,39 @@
       flashCopied(copied ? 'Copied' : 'Select the email');
     }
   });
+
+  const nowPlaying = document.querySelector('.hero-now');
+  const listener = nowPlaying?.dataset.listenbrainzUser;
+  if (listener) {
+    const user = encodeURIComponent(listener);
+    const api = `https://api.listenbrainz.org/1/user/${user}`;
+    const getListen = async (path) =>
+      (await (await fetch(`${api}/${path}`)).json()).payload?.listens?.[0];
+
+    const updateNowPlaying = async () => {
+      try {
+        const current = await getListen('playing-now');
+        const listen = current || (await getListen('listens?count=1'));
+        if (!listen) return;
+        const track = listen.track_metadata;
+        const link = document.createElement('a');
+        link.href = 'https://open.spotify.com/user/vav5ul416dmjkkcx3m2kbmchm';
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = `${track.track_name} · ${track.artist_name}`;
+        const bars = document.createElement('span');
+        bars.className = current ? 'eq' : 'eq eq--paused';
+        bars.setAttribute('role', 'img');
+        bars.setAttribute('aria-label', current ? 'Now playing' : 'Last played');
+        bars.append(...[0, 1, 2].map(() => document.createElement('i')));
+        nowPlaying.replaceChildren(bars, link);
+        nowPlaying.hidden = false;
+      } catch (_) {}
+    };
+
+    updateNowPlaying();
+    setInterval(() => {
+      if (!document.hidden) updateNowPlaying();
+    }, 30000);
+  }
 })();

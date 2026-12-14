@@ -19,7 +19,7 @@
     <meta name="twitter:description" content="xdkof's adventures" />
 
     <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css?v=5" />
+    <link rel="stylesheet" href="styles.css?v=6" />
     <script>
       (() => {
         const root = document.documentElement;
@@ -103,8 +103,10 @@
 
       <main id="main">
         <section class="hero" aria-labelledby="hero-title">
+          <canvas class="hero-penguin" aria-hidden="true"></canvas>
+          <script src="assets/penguin/penguins.js"></script>
           <h1 class="hero-title reveal" id="hero-title" style="--i: 0">xdkof</h1>
-          <p class="hero-role reveal" style="--i: 1">esoteric</p>
+          <p class="hero-now reveal" style="--i: 1" data-listenbrainz-user="xdkof" hidden></p>
           <div class="hero-copy">
             <p class="reveal" style="--i: 2">
               Hi, I'm Soumil, a 20-year-old CS junior with a deep interest in computers. The internet
@@ -294,6 +296,6 @@
       </footer>
     </div>
 
-    <script src="script.js?v=5" defer></script>
+    <script src="script.js?v=6" defer></script>
   </body>
 </html>

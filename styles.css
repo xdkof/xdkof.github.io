@@ -352,12 +352,96 @@ main {
   color: var(--fg);
 }
 
-.hero-role {
+.hero-now {
   margin: 4px 0 0;
-  color: var(--muted);
+  color: var(--faint);
   font-size: 13px;
-  font-weight: 500;
-  letter-spacing: -0.006em;
+}
+
+.hero-now a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.hero-now a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 10px;
+  margin-right: 8px;
+}
+
+.eq i {
+  width: 2px;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: bottom;
+  animation: eq 600ms ease-in-out infinite alternate;
+}
+
+.eq--paused i {
+  height: 40%;
+  background: var(--faint);
+  animation: none;
+}
+
+.eq i:nth-child(2) {
+  animation-delay: -400ms;
+}
+
+.eq i:nth-child(3) {
+  animation-delay: -200ms;
+}
+
+@keyframes eq {
+  from {
+    transform: scaleY(0.25);
+  }
+}
+
+.hero {
+  position: relative;
+}
+
+.hero-penguin {
+  display: none;
+  border-radius: 8px;
+}
+
+/* The panel spans from the name to the end of the first paragraph. */
+@media (min-width: 640px) {
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    grid-template-rows: repeat(4, auto);
+    column-gap: 20px;
+    align-content: start;
+  }
+
+  .hero-title { grid-area: 1 / 1; }
+  .hero-now { grid-area: 2 / 1; }
+  .hero-copy { display: contents; }
+  .hero-copy p { text-align: justify; hyphens: auto; }
+  .hero-copy p:first-child { grid-area: 3 / 1; margin-top: 24px; }
+  .hero-copy p:last-child { grid-area: 4 / 1 / auto / -1; }
+
+  .hero-penguin {
+    display: block;
+    grid-area: 1 / 2 / 4 / 3;
+    align-self: stretch;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    margin: 6px 0 20px;
+    contain: size;
+    object-fit: cover;
+    object-position: 10% 50%;
+  }
 }
 
 .hero-copy {
@@ -718,5 +802,39 @@ main {
     opacity: 1;
     transform: none;
     filter: none;
+  }
+}
+
+/* Home hero: tighter top, larger type. */
+.hero {
+  padding-top: 40px;
+}
+
+.hero .hero-title {
+  font-size: 34px;
+}
+
+.hero .hero-now {
+  font-size: 14px;
+}
+
+.hero .hero-copy {
+  font-size: 16px;
+}
+
+/* Larger navbar to match the home hero. */
+@media (min-width: 640px) {
+  .nav {
+    height: 64px;
+  }
+
+  .nav-links a {
+    padding: 7px 11px;
+    font-size: 16px;
+  }
+
+  .mark svg {
+    width: 36px;
+    height: 36px;
   }
 }
