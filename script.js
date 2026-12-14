@@ -231,13 +231,13 @@
   if (copyButton) {
     let copyTimer;
 
-    const flashCopied = (message) => {
-      copyButton.textContent = message;
+    const flashCopied = () => {
       copyButton.classList.add('is-copied');
+      copyButton.setAttribute('aria-label', 'Copied');
       clearTimeout(copyTimer);
       copyTimer = setTimeout(() => {
-        copyButton.textContent = 'Copy email';
         copyButton.classList.remove('is-copied');
+        copyButton.setAttribute('aria-label', 'Copy email');
       }, 1600);
     };
 
@@ -245,7 +245,7 @@
       const text = copyButton.dataset.copy;
       try {
         await navigator.clipboard.writeText(text);
-        flashCopied('Copied');
+        flashCopied();
       } catch (_) {
         const input = document.createElement('textarea');
         input.value = text;
@@ -256,7 +256,7 @@
         input.select();
         const copied = document.execCommand('copy');
         input.remove();
-        flashCopied(copied ? 'Copied' : 'Select the email');
+        if (copied) flashCopied();
       }
     });
   }

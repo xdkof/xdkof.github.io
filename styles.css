@@ -665,6 +665,23 @@ a.entry-title span {
   color: var(--accent);
 }
 
+.copy-button {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+}
+
+.copy-button .icon-done,
+.copy-button.is-copied .icon-copy {
+  display: none;
+}
+
+.copy-button.is-copied .icon-done {
+  display: block;
+}
+
 .social-list {
   margin-top: 20px;
 }
@@ -1200,3 +1217,18 @@ a.entry-title span {
 html.lenis {
   scroll-behavior: auto;
 }
+
+/* Home sections sized to match the hero. */
+.content-section h2 { font-size: 34px; }
+.content-section .section-action,
+.content-section .section-note { font-size: 14px; }
+.content-section .entry-title { font-size: 16px; }
+.content-section .entry-description { font-size: 15px; }
+.content-section .entry-date { font-size: 13px; }
+.content-section .tag { font-size: 12px; }
+#connect .email-link { font-size: 18px; }
+#connect .mailto-button { display: inline-grid; place-items: center; width: 31px; height: 31px; padding: 0; }
+#connect .copy-button { width: 31px; height: 31px; }
+#connect .copy-button svg { width: 16px; height: 16px; }
+#connect .social-name { min-width: 104px; font-size: 16px; }
+#connect .social-handle { font-size: 13px; }
