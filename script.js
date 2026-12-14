@@ -3,6 +3,9 @@
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const standalonePage = Boolean(document.body.dataset.page);
 
+  // Eases wheel and trackpad scrolling; touch stays native, and reduced motion is respected.
+  const lenis = window.Lenis ? new window.Lenis({ autoRaf: true, lerp: 0.12 }) : null;
+
   const scrollToSection = (section, animated) => {
     if (!section) return;
     if (!animated) {
@@ -14,7 +17,8 @@
       });
       return;
     }
-    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (lenis) lenis.scrollTo(section);
+    else section.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const revealTargets = document.querySelectorAll('.reveal, .rule');

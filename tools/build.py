@@ -548,6 +548,7 @@ def rewrite_shell(
     page = page.replace('href="assets/icon.svg"', 'href="/assets/icon.svg"')
     page = re.sub(r'href="styles\.css\?v=', 'href="/styles.css?v=', page)
     page = re.sub(r'src="script\.js\?v=', 'src="/script.js?v=', page)
+    page = page.replace('src="assets/lenis/', 'src="/assets/lenis/')
     return page
 
 

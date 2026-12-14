@@ -1196,3 +1196,8 @@ a.entry-title span {
     font-size: 12px;
   }
 }
+
+/* Lenis does the easing; native smooth scrolling would fight it. */
+html.lenis {
+  scroll-behavior: auto;
+}

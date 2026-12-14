@@ -1,4 +1,4 @@
-(() => {
+(function bundle() {
   // r/lib/kit.js
   var clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
   var lerp = (a, b, t) => a + (b - a) * t;
@@ -1013,11 +1013,9 @@
   }
 
   // entry.js
-  var canvas = document.querySelector(".hero-penguin");
-  if (canvas) {
+  function run(canvas, dpr, animate, paused) {
     const WIDTH = 340;
     const HEIGHT = Math.round(WIDTH * meta.rows * cellAspect(meta) / meta.cols);
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
     const draw = create();
     const show = (t) => renderTo(canvas, draw(t), meta.palette, {
       width: WIDTH * dpr,
@@ -1028,16 +1026,47 @@
       look: { look: "dots" }
     });
     show(2);
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      let last = 0;
-      const loop = (now) => {
-        if (now - last >= 1e3 / meta.fps) {
-          last = now;
-          show(now / 1e3);
-        }
-        requestAnimationFrame(loop);
-      };
+    if (!animate) return;
+    let last = 0;
+    const loop = (now) => {
+      if (!paused() && now - last >= 1e3 / meta.fps) {
+        last = now;
+        show(now / 1e3);
+      }
       requestAnimationFrame(loop);
-    }
+    };
+    requestAnimationFrame(loop);
+  }
+
+  let visible = true;
+  if (typeof document === "undefined") {
+    // Inside the worker: the first message hands over the canvas, later ones say if it is on screen.
+    onmessage = ({ data }) => {
+      if (data.canvas) run(data.canvas, data.dpr, data.animate, () => !visible);
+      else visible = data.visible;
+    };
+    return;
+  }
+
+  const canvas = document.querySelector(".hero-penguin");
+  if (!canvas) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const animate = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let worker = null;
+  let scrolledAt = -1e3;
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    worker?.postMessage({ visible });
+  }).observe(canvas);
+
+  // Drawing a frame is heavy, so it runs in a worker and cannot make scrolling stutter.
+  if (canvas.transferControlToOffscreen) {
+    worker = new Worker(URL.createObjectURL(new Blob([`(${bundle})()`], { type: "text/javascript" })));
+    const offscreen = canvas.transferControlToOffscreen();
+    worker.postMessage({ canvas: offscreen, dpr, animate }, [offscreen]);
+  } else {
+    // Older browsers draw on the page itself, holding still while it scrolls.
+    window.addEventListener("scroll", () => { scrolledAt = performance.now(); }, { passive: true });
+    run(canvas, dpr, animate, () => !visible || performance.now() - scrolledAt < 150);
   }
 })();
