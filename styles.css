@@ -29,8 +29,8 @@
 }
 
 .dark {
-  --bg: #000;
-  --surface: #0a0a0a;
+  --bg: #0b0b0c;
+  --surface: #111113;
   --subtle: #141414;
   --border: #242424;
   --grid: #262626;
@@ -431,7 +431,6 @@ main {
   .hero-title { grid-area: 1 / 1; }
   .hero-now { grid-area: 2 / 1; }
   .hero-copy { display: contents; }
-  .hero-copy p { text-align: justify; hyphens: auto; }
   .hero-copy p:first-child { grid-area: 3 / 1; margin-top: 24px; }
   .hero-copy p:last-child { grid-area: 4 / 1 / auto / -1; }
 
@@ -1141,7 +1140,8 @@ a.entry-title span {
 }
 
 .hero .hero-now {
-  font-size: 14px;
+  font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
 }
 
 .hero .hero-copy {
@@ -1155,12 +1155,44 @@ a.entry-title span {
   }
 
   .nav-links a {
-    padding: 7px 11px;
-    font-size: 16px;
+    padding: 7px 10px;
+    font-size: 14px;
   }
 
   .mark svg {
     width: 36px;
     height: 36px;
+  }
+}
+
+/* Quieter dark mode, mono nav, less space under the hero. */
+.dark .hero-penguin {
+  filter: brightness(0.75);
+}
+
+.nav-links a {
+  font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+.hero {
+  padding-bottom: 28px;
+}
+
+.hero + .rule + .content-section {
+  padding-top: 32px;
+}
+
+@media (min-width: 640px) {
+  .nav-links a {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 360px) {
+  .nav-links a {
+    padding-inline: 4px;
+    font-size: 12px;
   }
 }
