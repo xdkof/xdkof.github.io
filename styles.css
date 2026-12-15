@@ -1162,3 +1162,108 @@ html.lenis {
 #connect .copy-button svg { width: 16px; height: 16px; }
 #connect .social-name { min-width: 104px; font-size: 16px; }
 #connect .social-handle { font-size: 13px; }
+
+/* Activity heatmap under the hero. */
+.activity {
+  padding: 0 20px 28px;
+}
+
+@media (min-width: 640px) {
+  .activity {
+    padding-inline: 32px;
+  }
+}
+
+.hero + .activity + .rule + .content-section {
+  padding-top: 32px;
+}
+
+.activity-total {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+}
+
+.activity-scroll {
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+
+.activity-months,
+.activity-grid {
+  display: grid;
+  grid-auto-columns: 10px;
+  gap: 2px;
+  width: max-content;
+}
+
+.activity-months {
+  grid-auto-flow: column;
+  margin-bottom: 4px;
+  color: var(--faint);
+  font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  line-height: 1;
+}
+
+.activity-months span {
+  overflow: visible;
+  white-space: nowrap;
+}
+
+.activity-grid {
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 10px);
+}
+
+.hm {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.hm-0 { background: color-mix(in srgb, var(--fg) 7%, var(--bg)); }
+.hm-1 { background: color-mix(in srgb, #cadcf0 30%, var(--bg)); }
+.hm-2 { background: color-mix(in srgb, #cadcf0 50%, var(--bg)); }
+.hm-3 { background: color-mix(in srgb, #cadcf0 75%, var(--bg)); }
+.hm-4 { background: #cadcf0; }
+
+.activity-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  margin-top: 8px;
+  color: var(--faint);
+  font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+}
+
+.activity-sources,
+.activity-scale {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.activity-sources {
+  gap: 4px 12px;
+  flex-wrap: wrap;
+}
+
+.activity-sources span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.activity-scale i:first-of-type {
+  margin-left: 4px;
+}
+
+.activity-scale i:last-of-type {
+  margin-right: 4px;
+}

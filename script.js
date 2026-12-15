@@ -292,4 +292,121 @@
       if (event.persisted) refreshNowPlaying();
     });
   }
+  // Activity heatmap: a square for each of the last 53 weeks' days, shaded by how busy the day was.
+  const activity = document.getElementById('activity');
+  if (activity && workerUrl) {
+    const DAY = 86400000;
+    const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
+
+    // Each site gets a cool shade from the penguin scene's blue-to-ice range; a day with several sites is their blend.
+    const SOURCES = [
+      { id: 'lc', color: '#2a8fd6' },
+      { id: 'cf', color: '#52a8ff' },
+      { id: 'gh', color: '#cfe0fa' },
+      { id: 'cc', color: '#6f7fe0' },
+    ];
+    const BG = [11, 11, 12];
+    const FADE = [0.3, 0.5, 0.75, 1];
+    const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    const linear = (c) => ((c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+    const gamma = (c) => Math.max(0, Math.min(255, Math.round(255 * (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055))));
+    // Blending in Oklab keeps orange plus blue from turning to mud.
+    const toLab = ([r, g, b]) => {
+      [r, g, b] = [linear(r), linear(g), linear(b)];
+      const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+      const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+      const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+      return [
+        0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+        1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+        0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+      ];
+    };
+    const fromLab = ([L, a, b]) => {
+      const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+      const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+      const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+      return [
+        4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+        -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+        -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+      ].map(gamma);
+    };
+    const blend = (colors) => {
+      const labs = colors.map((c) => toLab(rgb(c)));
+      const [L, a, b] = [0, 1, 2].map((k) => labs.reduce((sum, lab) => sum + lab[k], 0) / labs.length);
+      // Averaging pulls colour toward grey, so put back the sources' average chroma.
+      const want = labs.reduce((sum, lab) => sum + Math.hypot(lab[1], lab[2]), 0) / labs.length;
+      const k = Math.hypot(a, b) > 0.01 ? want / Math.hypot(a, b) : 1;
+      return fromLab([L, a * k, b * k]);
+    };
+    const shade = (color, level) => `rgb(${color.map((c, i) => Math.round(BG[i] + (c - BG[i]) * FADE[level - 1])).join(' ')})`;
+
+    const drawActivity = (days) => {
+      const now = new Date();
+      const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+      // Weeks run Sunday to Saturday, and the grid starts on the Sunday 52 weeks back.
+      const start = today - (52 * 7 + new Date(today).getUTCDay()) * DAY;
+      const dates = [];
+      for (let t = start; t <= today; t += DAY) dates.push(t);
+      const by = dates.map((t) => days[iso(t)] || {});
+      const counts = by.map((d) => Object.values(d).reduce((a, b) => a + b, 0));
+
+      // Shade by how a day compares with the rest of your busy days, so a quiet year still shows contrast.
+      const busy = counts.filter(Boolean).sort((a, b) => a - b);
+      const cut = (p) => busy[Math.min(busy.length - 1, Math.floor(p * busy.length))];
+      const edges = busy.length >= 4 ? [cut(0.25), cut(0.5), cut(0.75)] : [1, 2, 4];
+      const level = (n) => (n ? 1 + edges.filter((e) => n > e).length : 0);
+
+      const grid = activity.querySelector('.activity-grid');
+      const months = activity.querySelector('.activity-months');
+      grid.replaceChildren();
+      months.replaceChildren();
+      let lastMonth = -1;
+      let lastLabel = -9;
+      dates.forEach((t, i) => {
+        const cell = document.createElement('span');
+        const n = counts[i];
+        cell.className = n ? 'hm' : 'hm hm-0';
+        if (n) {
+          const used = SOURCES.filter((s) => by[i][s.id]);
+          cell.style.background = shade(blend(used.map((s) => s.color)), level(n));
+          cell.title = `${iso(t)}: ${n} (${used.map((s) => `${s.id} ${by[i][s.id]}`).join(', ')})`;
+        } else {
+          cell.title = `${iso(t)}: 0`;
+        }
+        grid.append(cell);
+        if (i % 7) return;
+        const label = document.createElement('span');
+        const month = new Date(t).getUTCMonth();
+        if (month !== lastMonth && i / 7 - lastLabel >= 3) {
+          label.textContent = new Date(t).toLocaleString('en', { month: 'short', timeZone: 'UTC' }).toLowerCase();
+          lastLabel = i / 7;
+        }
+        lastMonth = month;
+        months.append(label);
+      });
+
+      const total = counts.reduce((a, b) => a + b, 0);
+      activity.querySelector('.activity-total').textContent = `${total} contributions in the last year · lc, cf, gh, cc combined`;
+      activity.querySelector('.activity-sources').replaceChildren(
+        ...SOURCES.map((s) => {
+          const key = document.createElement('span');
+          const dot = document.createElement('i');
+          dot.className = 'hm';
+          dot.style.background = s.color;
+          key.append(dot, s.id);
+          return key;
+        }),
+      );
+      activity.hidden = false;
+      // On a phone the grid is wider than the screen, so start at the latest week.
+      activity.querySelector('.activity-scroll').scrollLeft = 1e5;
+    };
+
+    fetch(new URL('activity', workerUrl), { cache: 'no-store' })
+      .then((res) => res.json())
+      .then((data) => data.days && drawActivity(data.days))
+      .catch(() => {});
+  }
 })();

@@ -6,6 +6,11 @@ const ACCOUNTS = 'https://accounts.spotify.com';
 const API = 'https://api.spotify.com/v1/me';
 const SCOPE = 'user-read-currently-playing user-read-recently-played';
 let cached = { body: '', expires: 0 };
+let activityCache = { body: '', expires: 0 };
+const CODEFORCES = 'xdkof';
+const GITHUB = 'xdkof';
+const LEETCODE = 'xdkof';
+const CODECHEF = 'xdkof';
 
 const b64url = (bytes) =>
   btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -60,6 +65,84 @@ async function nowPlaying(env) {
   return last ? shape(last.track, false) : { playing: false };
 }
 
+const isoDay = (ms) => new Date(ms).toISOString().slice(0, 10);
+
+// Codeforces: every submission counts as one piece of activity on its day.
+async function codeforcesDays() {
+  const res = await fetch(`https://codeforces.com/api/user.status?handle=${CODEFORCES}&from=1&count=5000`);
+  if (!res.ok) throw new Error(`codeforces ${res.status}`);
+  const data = await res.json();
+  if (data.status !== 'OK') throw new Error('codeforces failed');
+  const days = {};
+  for (const sub of data.result) {
+    const day = isoDay(sub.creationTimeSeconds * 1000);
+    days[day] = (days[day] || 0) + 1;
+  }
+  return days;
+}
+
+// GitHub: the public contributions calendar. Each day is a cell, and its count sits in a tooltip.
+async function githubDays() {
+  const res = await fetch(`https://github.com/users/${GITHUB}/contributions`, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+  if (!res.ok) throw new Error(`github ${res.status}`);
+  const html = await res.text();
+  const dateOf = {};
+  for (const [tag] of html.matchAll(/<td\b[^>]*>/g)) {
+    const date = tag.match(/data-date="(\d{4}-\d{2}-\d{2})"/)?.[1];
+    const id = tag.match(/\bid="([^"]+)"/)?.[1];
+    if (date && id) dateOf[id] = date;
+  }
+  const days = {};
+  for (const [, id, count] of html.matchAll(/<tool-tip\b[^>]*\bfor="([^"]+)"[^>]*>\s*(\d+) contributions?/g)) {
+    if (dateOf[id]) days[dateOf[id]] = Number(count);
+  }
+  return days;
+}
+
+// LeetCode: its public profile has a calendar of submission counts keyed by the day's start in seconds.
+async function leetcodeDays() {
+  const res = await fetch('https://leetcode.com/graphql', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Referer: 'https://leetcode.com' },
+    body: JSON.stringify({
+      query: 'query($u: String!) { matchedUser(username: $u) { userCalendar { submissionCalendar } } }',
+      variables: { u: LEETCODE },
+    }),
+  });
+  if (!res.ok) throw new Error(`leetcode ${res.status}`);
+  const calendar = (await res.json()).data?.matchedUser?.userCalendar?.submissionCalendar;
+  if (!calendar) throw new Error('leetcode calendar missing');
+  const days = {};
+  for (const [seconds, n] of Object.entries(JSON.parse(calendar))) days[isoDay(seconds * 1000)] = n;
+  return days;
+}
+
+// CodeChef: the profile page carries its daily counts as {"date":"2026-8-26","value":5} entries.
+async function codechefDays() {
+  const res = await fetch(`https://www.codechef.com/users/${CODECHEF}`, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+  if (!res.ok) throw new Error(`codechef ${res.status}`);
+  const days = {};
+  for (const [, y, m, d, n] of (await res.text()).matchAll(/"date"\s*:\s*"(\d{4})-(\d{1,2})-(\d{1,2})"\s*,\s*"value"\s*:\s*(\d+)/g)) {
+    days[`${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`] = Number(n);
+  }
+  if (!Object.keys(days).length) throw new Error('codechef calendar missing');
+  return days;
+}
+
+// Each day keeps its count per site (cf, gh, lc, cc) so the page can colour days by where the work was.
+// A site that fails is skipped so the others still show.
+async function activityDays() {
+  const names = ['cf', 'gh', 'lc', 'cc'];
+  const results = await Promise.allSettled([codeforcesDays(), githubDays(), leetcodeDays(), codechefDays()]);
+  if (results.every((r) => r.status === 'rejected')) throw new Error('no activity source');
+  const days = {};
+  results.forEach((r, i) => {
+    if (r.status === 'rejected') return console.error(r.reason.message);
+    for (const [day, n] of Object.entries(r.value)) (days[day] ||= {})[names[i]] = n;
+  });
+  return { days };
+}
+
 async function login(url) {
   const state = random();
   const verifier = random();
@@ -108,6 +191,13 @@ export default {
     try {
       if (url.pathname === '/login') return await login(url);
       if (url.pathname === '/callback') return await callback(request, url, env);
+      if (url.pathname === '/activity') {
+        // Activity changes slowly, so one answer is shared for 3 hours.
+        if (Date.now() >= activityCache.expires) {
+          activityCache = { body: JSON.stringify(await activityDays()), expires: Date.now() + 3 * 3600 * 1000 };
+        }
+        return new Response(activityCache.body, { headers });
+      }
       // Visitors share one answer for 15s, so traffic does not multiply Spotify calls.
       if (Date.now() >= cached.expires) {
         cached = { body: JSON.stringify(await nowPlaying(env)), expires: Date.now() + 15000 };
