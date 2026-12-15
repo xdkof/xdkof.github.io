@@ -192,9 +192,9 @@ export default {
       if (url.pathname === '/login') return await login(url);
       if (url.pathname === '/callback') return await callback(request, url, env);
       if (url.pathname === '/activity') {
-        // Activity changes slowly, so one answer is shared for 3 hours.
+        // Activity changes slowly, so one answer is shared for 5 minutes.
         if (Date.now() >= activityCache.expires) {
-          activityCache = { body: JSON.stringify(await activityDays()), expires: Date.now() + 3 * 3600 * 1000 };
+          activityCache = { body: JSON.stringify(await activityDays()), expires: Date.now() + 5 * 60 * 1000 };
         }
         return new Response(activityCache.body, { headers });
       }
