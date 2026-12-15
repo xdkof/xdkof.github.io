@@ -36,12 +36,12 @@ MARKERS = {
 }
 
 PLACEHOLDER_BADGE = [
-    (0, '<span class="section-action section-action--static">In progress</span>')
+    (0, '<span class="section-action section-action--static">in progress</span>')
 ]
 PLACEHOLDER_NOTE = [
     (
         0,
-        '<p class="section-note reveal">Post titles are placeholders until there\'s '
+        '<p class="section-note reveal">post titles are placeholders until there\'s '
         'something worth publishing.</p>',
     )
 ]
@@ -49,27 +49,11 @@ PLACEHOLDER_LIST = [
     (0, '<ol class="entry-list">'),
     (1, '<li class="entry reveal">'),
     (2, '<div class="entry-top">'),
-    (3, '<span class="entry-date">To be written</span>'),
+    (3, '<span class="entry-date">to be written</span>'),
     (3, '<span class="tag">placeholder</span>'),
     (2, '</div>'),
-    (2, '<p class="entry-title">Post title</p>'),
-    (2, '<p class="entry-description">A sentence about what you\'d learn from reading it.</p>'),
-    (1, '</li>'),
-    (1, '<li class="entry reveal">'),
-    (2, '<div class="entry-top">'),
-    (3, '<span class="entry-date">To be written</span>'),
-    (3, '<span class="tag">placeholder</span>'),
-    (2, '</div>'),
-    (2, '<p class="entry-title">Post title</p>'),
-    (2, '<p class="entry-description">A sentence about what you\'d learn from reading it.</p>'),
-    (1, '</li>'),
-    (1, '<li class="entry reveal">'),
-    (2, '<div class="entry-top">'),
-    (3, '<span class="entry-date">To be written</span>'),
-    (3, '<span class="tag">placeholder</span>'),
-    (2, '</div>'),
-    (2, '<p class="entry-title">Post title</p>'),
-    (2, '<p class="entry-description">A sentence about what you\'d learn from reading it.</p>'),
+    (2, '<p class="entry-title">post title</p>'),
+    (2, '<p class="entry-description">a sentence about what you\'d learn from reading it.</p>'),
     (1, '</li>'),
     (0, '</ol>'),
 ]
@@ -380,7 +364,7 @@ def render_badge(posts: list[Post]) -> list[tuple[int, str]]:
     return [
         (
             0,
-            '<a class="section-action" href="/feed.xml">RSS '
+            '<a class="section-action" href="/feed.xml">rss '
             '<span aria-hidden="true">↗</span></a>',
         )
     ]
@@ -467,11 +451,11 @@ def render_article_markup(post: Post, posts: list[Post]) -> str:
     lines.extend((3, line) for line in render_markdown(post.body).splitlines())
     lines.append((2, "</div>"))
     if older or newer:
-        lines.append((2, '<nav class="post-nav" aria-label="More writing">'))
+        lines.append((2, '<nav class="post-nav" aria-label="more writing">'))
         if older:
-            lines.append((3, f'<a href="{older.url}">← Older: {html.escape(older.title)}</a>'))
+            lines.append((3, f'<a href="{older.url}">← older: {html.escape(older.title)}</a>'))
         if newer:
-            lines.append((3, f'<a href="{newer.url}">Newer: {html.escape(newer.title)} →</a>'))
+            lines.append((3, f'<a href="{newer.url}">newer: {html.escape(newer.title)} →</a>'))
         lines.append((2, "</nav>"))
     lines.extend([(1, "</article>"), (0, "</main>")])
     return render_lines(lines)
@@ -537,16 +521,9 @@ def rewrite_shell(
     page = page.replace('<a href="/">back to top', '<a href="#top">back to top')
     for section in ("projects", "writing", "connect"):
         page = page.replace(f'href="#{section}"', f'href="/#{section}"')
-    page = page.replace(
-        '<li><a href="/" data-nav="top" aria-current="page">Home</a></li>',
-        '<li><a href="/" data-nav="top">Home</a></li>',
-        1,
-    )
-    page = page.replace(
-        '<li><a href="/#writing" data-nav="writing">Writing</a></li>',
-        '<li><a href="/#writing" data-nav="writing" aria-current="page">Writing</a></li>',
-        1,
-    )
+    # Move the current-page marker from home to writing, whatever the nav's casing or key hints.
+    page = re.sub(r'(<a href="/" data-nav="top"[^>]*?) aria-current="page"', r'\1', page, count=1)
+    page = re.sub(r'(<a href="/#writing" data-nav="writing")', r'\1 aria-current="page"', page, count=1)
     page = page.replace('href="assets/icon.svg"', 'href="/assets/icon.svg"')
     page = re.sub(r'href="styles\.css\?v=', 'href="/styles.css?v=', page)
     page = re.sub(r'src="script\.js\?v=', 'src="/script.js?v=', page)
@@ -655,8 +632,8 @@ def render_writing_markup(posts: list[Post]) -> str:
     if not posts:
         lines.extend(
             [
-                (2, '<p class="writing-empty">Nothing published yet. Add the '
-                '<code>publish</code> tag to a Simplenote note.</p>'),
+                (2, '<p class="writing-empty">nothing published yet. add the '
+                '<code>publish</code> tag to a simplenote note.</p>'),
             ]
         )
 
@@ -682,7 +659,7 @@ def render_writing_page(posts: list[Post], shell: str) -> str:
     page = rewrite_shell(
         shell,
         body_attr="writing",
-        title="Writing — xdkof",
+        title="writing — xdkof",
         description="notes and deep dives on the systems stuff i build.",
         url=f"{BASE_URL}/writing/",
     )

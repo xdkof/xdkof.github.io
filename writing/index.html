@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Writing — xdkof</title>
+    <title>writing — xdkof</title>
     <meta name="description" content="notes and deep dives on the systems stuff i build." />
     <meta name="theme-color" content="#0b0b0c" />
     <link rel="canonical" href="https://xdkof.github.io/writing/" />
@@ -11,28 +11,31 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://xdkof.github.io/writing/" />
     <meta property="og:site_name" content="xdkof" />
-    <meta property="og:title" content="Writing — xdkof" />
+    <meta property="og:title" content="writing — xdkof" />
     <meta property="og:description" content="notes and deep dives on the systems stuff i build." />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Writing — xdkof" />
+    <meta name="twitter:title" content="writing — xdkof" />
     <meta name="twitter:description" content="notes and deep dives on the systems stuff i build." />
 
     <link rel="icon" href="/assets/icon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/styles.css?v=4eaba485" />
+    <link rel="preload" href="assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/styles.css?v=a7e62f18" />
     <script>
       document.documentElement.classList.add('js');
+      try { if (localStorage.getItem('xdkof-keys') === 'off') document.documentElement.classList.add('keys-off'); } catch (e) {}
     </script>
   </head>
   <body data-page="writing">
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main">skip to content</a>
 
     <div class="shell" id="top">
       <span class="rail rail--left" aria-hidden="true"></span>
       <span class="rail rail--right" aria-hidden="true"></span>
 
       <header class="site-header">
-        <nav class="nav" aria-label="Main">
-          <a class="mark" href="/" aria-label="Home">
+        <nav class="nav" aria-label="main">
+          <a class="mark" href="/" aria-label="home">
             <svg viewBox="0 0 100 100" width="30" height="30" fill="none" aria-hidden="true">
               <defs>
                 <linearGradient id="mark-gradient" gradientUnits="userSpaceOnUse" x1="34" y1="80" x2="66" y2="20">
@@ -59,10 +62,10 @@
           <div class="nav-right">
             <ul class="nav-links">
               <li class="nav-indicator" aria-hidden="true"></li>
-              <li><a href="/" data-nav="top">Home</a></li>
-              <li><a href="/#projects" data-nav="projects">Projects</a></li>
-              <li><a href="/#writing" data-nav="writing" aria-current="page">Writing</a></li>
-              <li><a href="/#connect" data-nav="connect">Links</a></li>
+              <li><a href="/" data-nav="top" data-key="h" aria-keyshortcuts="h"><span class="key" aria-hidden="true">h</span>home</a></li>
+              <li><a href="/#projects" data-nav="projects" data-key="p" aria-keyshortcuts="p"><span class="key" aria-hidden="true">p</span>projects</a></li>
+              <li><a href="/#writing" data-nav="writing" aria-current="page" data-key="w" aria-keyshortcuts="w"><span class="key" aria-hidden="true">w</span>writing</a></li>
+              <li><a href="/#connect" data-nav="connect" data-key="l" aria-keyshortcuts="l"><span class="key" aria-hidden="true">l</span>links</a></li>
             </ul>
           </div>
         </nav>
@@ -74,17 +77,18 @@
             <h1 class="writing-title">writing</h1>
             <p class="writing-intro">notes and deep dives on the systems stuff i build.</p>
           </header>
-          <p class="writing-empty">Nothing published yet. Add the <code>publish</code> tag to a Simplenote note.</p>
+          <p class="writing-empty">nothing published yet. add the <code>publish</code> tag to a simplenote note.</p>
         </div>
       </main>
 
       <footer class="site-footer">
         <span>thanks for scrolling this far.</span>
+        <button class="keys-toggle" type="button" aria-pressed="true">keys: on</button>
         <a href="#top">back to top ↑</a>
       </footer>
     </div>
 
     <script src="/assets/lenis/lenis.min.js" defer></script>
-    <script src="/script.js?v=606dc8c7" defer></script>
+    <script src="/script.js?v=491f06e2" defer></script>
   </body>
 </html>

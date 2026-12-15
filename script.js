@@ -4,7 +4,20 @@
   const standalonePage = Boolean(document.body.dataset.page);
 
   // Eases wheel and trackpad scrolling; touch stays native, and reduced motion is respected.
-  const lenis = window.Lenis ? new window.Lenis({ autoRaf: true, lerp: 0.12 }) : null;
+  const lenis = !reduceMotion && window.Lenis ? new window.Lenis({ autoRaf: true, lerp: 0.12 }) : null;
+
+  // Third-party data is a bonus, never a requirement: give every request a deadline and treat a bad status as a failure.
+  const getJson = async (url, ms = 8000) => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), ms);
+    try {
+      const res = await fetch(url, { cache: 'no-store', signal: controller.signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  };
 
   const scrollToSection = (section, animated) => {
     if (!section) return;
@@ -211,14 +224,39 @@
   if (copyButton) {
     let copyTimer;
 
+    // The button label changes silently, so a status region says the outcome out loud.
+    const copyStatus = document.createElement('span');
+    copyStatus.className = 'sr-only';
+    copyStatus.setAttribute('role', 'status');
+    copyButton.after(copyStatus);
+
     const flashCopied = () => {
       copyButton.classList.add('is-copied');
-      copyButton.setAttribute('aria-label', 'Copied');
+      copyButton.setAttribute('aria-label', 'copied');
+      copyStatus.textContent = 'email address copied';
       clearTimeout(copyTimer);
       copyTimer = setTimeout(() => {
         copyButton.classList.remove('is-copied');
-        copyButton.setAttribute('aria-label', 'Copy email');
+        copyButton.setAttribute('aria-label', 'copy email');
+        copyStatus.textContent = '';
       }, 1600);
+    };
+
+    // When every copy method is refused, select the address so Ctrl/Cmd+C finishes the job.
+    const offerManualCopy = () => {
+      const link = document.querySelector('.email-link');
+      if (link) {
+        const range = document.createRange();
+        range.selectNodeContents(link);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+      copyStatus.textContent = 'copy was blocked. the address is selected; press ctrl or cmd c.';
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => {
+        copyStatus.textContent = '';
+      }, 4000);
     };
 
     copyButton.addEventListener('click', async () => {
@@ -234,9 +272,13 @@
         input.style.opacity = '0';
         document.body.appendChild(input);
         input.select();
-        const copied = document.execCommand('copy');
+        let copied = false;
+        try {
+          copied = document.execCommand('copy');
+        } catch (_) {}
         input.remove();
         if (copied) flashCopied();
+        else offerManualCopy();
       }
     });
   }
@@ -246,12 +288,11 @@
   const workerUrl = nowPlaying?.dataset.nowPlayingUrl;
   if (listener || workerUrl) {
     const api = `https://api.listenbrainz.org/1/user/${encodeURIComponent(listener)}`;
-    const getListen = async (path) =>
-      (await (await fetch(`${api}/${path}`)).json()).payload?.listens?.[0];
+    const getListen = async (path) => (await getJson(`${api}/${path}`)).payload?.listens?.[0];
 
     // The Spotify Worker is used once its address is set; ListenBrainz until then.
     const getTrack = async () => {
-      if (workerUrl) return (await fetch(workerUrl, { cache: 'no-store' })).json();
+      if (workerUrl) return getJson(workerUrl);
       const current = await getListen('playing-now');
       const listen = current || (await getListen('listens?count=1'));
       return {
@@ -261,10 +302,17 @@
       };
     };
 
+    // One request at a time, and no repaint unless the track or its state changed, so a screen reader hears each change once.
+    let inFlight = false;
+    let shown = '';
     const updateNowPlaying = async () => {
+      if (inFlight) return;
+      inFlight = true;
       try {
         const { playing, track, artist } = await getTrack();
         if (!track) return;
+        const key = `${playing}|${track}|${artist}`;
+        if (key === shown) return;
         const link = document.createElement('a');
         link.href = 'https://open.spotify.com/user/vav5ul416dmjkkcx3m2kbmchm';
         link.target = '_blank';
@@ -273,11 +321,18 @@
         const bars = document.createElement('span');
         bars.className = playing ? 'eq' : 'eq eq--paused';
         bars.setAttribute('role', 'img');
-        bars.setAttribute('aria-label', playing ? 'Now playing' : 'Last played');
+        bars.setAttribute('aria-label', playing ? 'now playing' : 'last played');
         bars.append(...[0, 1, 2].map(() => document.createElement('i')));
         nowPlaying.replaceChildren(bars, link);
         nowPlaying.hidden = false;
-      } catch (_) {}
+        // Announce changes, but never the first paint: nobody asked to hear a song on arrival.
+        if (shown) nowPlaying.setAttribute('aria-live', 'polite');
+        shown = key;
+      } catch (_) {
+        // Offline or the worker is down: keep whatever was last shown, or stay hidden.
+      } finally {
+        inFlight = false;
+      }
     };
 
     const refreshNowPlaying = () => {
@@ -425,9 +480,41 @@
       activity.querySelector('.activity-scroll').scrollLeft = 1e5;
     };
 
-    fetch(new URL('activity', workerUrl), { cache: 'no-store' })
-      .then((res) => res.json())
-      .then((data) => data.days && drawActivity(data.days))
+    // A failed or malformed response leaves the section hidden; the page is complete without it.
+    getJson(new URL('activity', workerUrl), 12000)
+      .then((data) => data?.days && typeof data.days === 'object' && Object.keys(data.days).length && drawActivity(data.days))
       .catch(() => {});
   }
+
+  // Single-letter navigation (h, p, w, l). It stays out of the way of typing and of browser shortcuts,
+  // and can be switched off, because one-key shortcuts must not be forced on anyone (WCAG 2.1.4).
+  const keysToggle = document.querySelector('.keys-toggle');
+  const keysAreOn = () => !root.classList.contains('keys-off');
+  const syncKeysToggle = () => {
+    if (!keysToggle) return;
+    keysToggle.setAttribute('aria-pressed', String(keysAreOn()));
+    keysToggle.textContent = keysAreOn() ? 'keys: on' : 'keys: off';
+  };
+  syncKeysToggle();
+  keysToggle?.addEventListener('click', () => {
+    root.classList.toggle('keys-off');
+    try {
+      localStorage.setItem('xdkof-keys', keysAreOn() ? 'on' : 'off');
+    } catch (_) {}
+    syncKeysToggle();
+    // The key hints change the nav's width, so the sliding pill has to measure again.
+    window.dispatchEvent(new Event('resize'));
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (!keysAreOn() || event.defaultPrevented || event.repeat || event.isComposing) return;
+    if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    const target = event.target;
+    if (target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+    const link = navLinks.find((item) => item.dataset.key === event.key.toLowerCase());
+    if (link) {
+      event.preventDefault();
+      link.click();
+    }
+  });
 })();

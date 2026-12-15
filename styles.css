@@ -22,9 +22,8 @@
   --grid: #262626;
   --fg: #ededed;
   --muted: #a1a1a1;
-  --faint: #7a7a7a;
+  --faint: #858585;
   --accent: #52a8ff;
-  --highlight: rgb(255 255 255 / 6%);
   color-scheme: dark;
 }
 
@@ -581,8 +580,7 @@ a.entry-title span {
   gap: 8px;
 }
 
-.copy-button,
-.mailto-button {
+.copy-button {
   padding: 4px 9px;
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -595,8 +593,7 @@ a.entry-title span {
   transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
 }
 
-.copy-button:hover,
-.mailto-button:hover {
+.copy-button:hover {
   border-color: var(--grid);
   background: var(--subtle);
   color: var(--fg);
@@ -1157,7 +1154,6 @@ html.lenis {
 .content-section .entry-date { font-size: 13px; }
 .content-section .tag { font-size: 12px; }
 #connect .email-link { font-size: 18px; }
-#connect .mailto-button { display: inline-grid; place-items: center; width: 31px; height: 31px; padding: 0; }
 #connect .copy-button { width: 31px; height: 31px; }
 #connect .copy-button svg { width: 16px; height: 16px; }
 #connect .social-name { min-width: 104px; font-size: 16px; }
@@ -1280,4 +1276,185 @@ html.lenis {
   font-size: 12px;
   white-space: nowrap;
   pointer-events: none;
+}
+
+/* Hardening: text for assistive tech only, no empty panel without JS, long track names wrap. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+html:not(.js) .hero-penguin {
+  display: none;
+}
+
+.hero-now {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Nav links keep their look but get a 44px-tall hit area. */
+.nav-links a::before {
+  content: "";
+  position: absolute;
+  inset: -8px 0;
+}
+
+/* Bolder: the name at full Display strength, a ledger leader on section headings,
+   a dated-ledger Writing list, and the email as the page's closing line. */
+.hero .hero-title {
+  font-size: clamp(52px, 12vw, 84px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+}
+
+.hero .hero-now {
+  margin-top: 10px;
+}
+
+.section-heading::after {
+  content: "";
+  order: 1;
+  flex: 1;
+  min-width: 24px;
+  height: 1px;
+  margin-bottom: 9px;
+  background-image: linear-gradient(to right, color-mix(in srgb, var(--faint) 60%, transparent) 50%, transparent 0);
+  background-size: 6px 1px;
+  background-repeat: repeat-x;
+}
+
+.section-heading .section-action {
+  order: 2;
+}
+
+@media (min-width: 640px) {
+  #writing .entry {
+    display: grid;
+    grid-template-columns: 124px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 20px;
+    align-items: baseline;
+  }
+
+  #writing .entry-top {
+    grid-area: 1 / 1 / 3 / 2;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  #writing .entry > .entry-title {
+    grid-area: 1 / 2;
+    margin: 0;
+  }
+
+  #writing .entry-description {
+    grid-area: 2 / 2;
+    align-self: start;
+    margin-top: 6px;
+  }
+}
+
+#connect .email-link {
+  font-size: clamp(22px, 6vw, 30px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+/* Keyboard hints in the nav, and the footer switch that turns the shortcuts off. */
+.nav-links a .key {
+  display: none;
+}
+
+@media (min-width: 640px) and (hover: hover) {
+  html:not(.keys-off) .nav-links a .key {
+    display: inline-block;
+    min-width: 17px;
+    margin-right: 7px;
+    padding: 0 4px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--faint);
+    font-size: 11px;
+    line-height: 1.5;
+    text-align: center;
+    transition: color 160ms ease, border-color 160ms ease;
+  }
+
+  html:not(.keys-off) .nav-links a:hover .key,
+  html:not(.keys-off) .nav-links a[aria-current="page"] .key {
+    border-color: var(--grid);
+    color: var(--muted);
+  }
+}
+
+.keys-toggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--faint);
+  font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+
+.keys-toggle:hover {
+  color: var(--fg);
+}
+
+@media (hover: none) {
+  .keys-toggle {
+    display: none;
+  }
+}
+
+/* Mono section labels: the sections go quiet so the name, the entries and the email carry the weight. */
+.content-section h2 {
+  color: var(--muted);
+  font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+
+.section-heading::after {
+  margin-bottom: 6px;
+}
+
+.content-section .section-action {
+  font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+}
+
+/* Polish: tidy the footer on narrow screens, give small text controls a 40px hit area,
+   and hide the keyboard features when there is no script to run them. */
+@media (max-width: 639px) {
+  .site-footer > span {
+    flex-basis: 100%;
+  }
+}
+
+.site-footer a,
+.keys-toggle,
+.content-section .section-action {
+  padding-block: 10px;
+  margin-block: -10px;
+}
+
+html:not(.js) .keys-toggle,
+html:not(.js) .nav-links a .key {
+  display: none;
 }
