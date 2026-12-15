@@ -1267,3 +1267,17 @@ html.lenis {
 .activity-scale i:last-of-type {
   margin-right: 4px;
 }
+
+.activity-tip {
+  position: fixed;
+  z-index: 20;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--fg);
+  font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}

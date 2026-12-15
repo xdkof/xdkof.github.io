@@ -371,9 +371,9 @@
         if (n) {
           const used = SOURCES.filter((s) => by[i][s.id]);
           cell.style.background = shade(blend(used.map((s) => s.color)), level(n));
-          cell.title = `${iso(t)}: ${n} (${used.map((s) => `${s.id} ${by[i][s.id]}`).join(', ')})`;
+          cell.dataset.tip = `${iso(t)} · ${n}  (${used.map((s) => `${s.id} ${by[i][s.id]}`).join(', ')})`;
         } else {
-          cell.title = `${iso(t)}: 0`;
+          cell.dataset.tip = `${iso(t)} · 0`;
         }
         grid.append(cell);
         if (i % 7) return;
@@ -386,6 +386,27 @@
         lastMonth = month;
         months.append(label);
       });
+
+      // A title attribute never shows on touch, so use our own tooltip: hover on desktop, tap on a phone.
+      const tip = document.createElement('div');
+      tip.className = 'activity-tip';
+      tip.hidden = true;
+      activity.append(tip);
+      const hideTip = () => { tip.hidden = true; };
+      const showTip = (cell) => {
+        tip.textContent = cell.dataset.tip;
+        tip.hidden = false;
+        const r = cell.getBoundingClientRect();
+        const w = tip.offsetWidth;
+        tip.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`;
+        tip.style.top = `${r.top - tip.offsetHeight - 8}px`;
+      };
+      grid.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse' && e.target.dataset.tip) showTip(e.target); });
+      grid.addEventListener('pointerout', (e) => { if (e.pointerType === 'mouse') hideTip(); });
+      grid.addEventListener('click', (e) => { if (e.target.dataset.tip) showTip(e.target); });
+      document.addEventListener('pointerdown', (e) => { if (!grid.contains(e.target)) hideTip(); });
+      activity.querySelector('.activity-scroll').addEventListener('scroll', hideTip, { passive: true });
+      addEventListener('scroll', hideTip, { passive: true });
 
       const total = counts.reduce((a, b) => a + b, 0);
       activity.querySelector('.activity-total').textContent = `${total} contributions in the last year · lc, cf, gh, cc combined`;
