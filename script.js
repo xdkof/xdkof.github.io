@@ -284,23 +284,9 @@
   }
 
   const nowPlaying = document.querySelector('.hero-now');
-  const listener = nowPlaying?.dataset.listenbrainzUser;
   const workerUrl = nowPlaying?.dataset.nowPlayingUrl;
-  if (listener || workerUrl) {
-    const api = `https://api.listenbrainz.org/1/user/${encodeURIComponent(listener)}`;
-    const getListen = async (path) => (await getJson(`${api}/${path}`)).payload?.listens?.[0];
-
-    // The Spotify Worker is used once its address is set; ListenBrainz until then.
-    const getTrack = async () => {
-      if (workerUrl) return getJson(workerUrl);
-      const current = await getListen('playing-now');
-      const listen = current || (await getListen('listens?count=1'));
-      return {
-        playing: Boolean(current),
-        track: listen?.track_metadata.track_name,
-        artist: listen?.track_metadata.artist_name,
-      };
-    };
+  if (workerUrl) {
+    const getTrack = () => getJson(workerUrl);
 
     // One request at a time, and no repaint unless the track or its state changed, so a screen reader hears each change once.
     let inFlight = false;
