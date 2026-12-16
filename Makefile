@@ -1,6 +1,6 @@
 PY := python3
 
-.PHONY: help sync new build check serve clean
+.PHONY: help sync new build check test deploy serve clean
 
 help:
 	@$(PY) tools/build.py --help
@@ -20,6 +20,14 @@ build:
 ## Validate post frontmatter without changing any files
 check:
 	@$(PY) tools/build.py check
+
+## Run the Worker's parser tests
+test:
+	@node --test tests/worker.test.mjs
+
+## Deploy the Cloudflare Worker (needs wrangler logged in)
+deploy:
+	@cd worker && npx wrangler deploy
 
 ## Preview the site at http://localhost:8000
 serve:
